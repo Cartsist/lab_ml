@@ -4,9 +4,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="{% static 'myapp/css/account.css' %}" />
-    <title>My Site</title>
-    <script src="{% static 'myapp/js/account.js' %}" type="module"></script>
+    <link rel="stylesheet" href="{% static 'myapp/css/reviews.css' %}" />
+    <title>Классификация отзывов на фильмы</title>
+    <script src="{% static 'myapp/js/reviews.js' %}" type="module"></script>
   </head>
 
   <body>
@@ -19,40 +19,65 @@
         <button class="logout-btn">Выйти</button>
       </form>
     </header>
+    
     <div class="container">
       <div class="column">
-        <h2>Сгенерировать токен</h2>
+        <h2>Напишите отзыв на фильм</h2>
+        <p class="subtitle">Напишите свой отзыв на английском языке, и мы автоматически определим его тональность</p>
 
         <div class="form-group">
-          <label for="token-select">Название токена:</label>
-          <input
-            type="text"
-            id="token-name"
-            placeholder="Вставьте название сюда"
-            maxlength="100"
-          />
-          <div class="error-message" id="token-select-error">Пусто</div>
+          <label for="review-text">Текст отзыва:</label>
+          <textarea
+            id="review-text"
+            placeholder="Write your movie review here in English..."
+            rows="5"
+            maxlength="5000"
+          ></textarea>
+          <div class="char-counter">
+            <span id="char-count">0</span> / 5000 символов
+          </div>
+          <div class="error-message" id="review-error">Пусто</div>
         </div>
 
-        <button class="submit-btn" id="apply-btn">Сгенерировать</button>
-        <div class="token-list" id="firstTokenList">
-          <h3 id="firstTokenListTitle">Токены:</h3>
-          <div class="token">
-            <div class="token-info">
-              <span class="token-name">{{user_token.name}}</span>
+        <button class="submit-btn" id="submit-review-btn">Отправить отзыв</button>
+        
+        <div class="reviews-list" id="reviewsList">
+          <h3 id="reviewsListTitle">Все отзывы ({{ reviews.count }})</h3>
+          
+          {% for review in reviews %}
+          <div class="review {% if review.sentiment %}positive{% else %}negative{% endif %}" data-review-id="{{ review.id }}">
+            <div class="review-header">
+              <span class="review-user">{{ review.user.username }}</span>
+              <span class="review-date">{{ review.created_at|date:"d.m.Y H:i" }}</span>
             </div>
-            <div class="token-item">
-              <span class="token-value">{{user_token.token}}</span>
-              <button class="copy-btn">Копировать</button>
+            <div class="review-body">
+              <p class="review-text">{{ review.text }}</p>
+            </div>
+            <div class="review-footer">
+              <span class="sentiment-badge {% if review.sentiment %}positive-badge{% else %}negative-badge{% endif %}">
+                {% if review.sentiment %}
+                  😊 Позитивный отзыв
+                {% else %}
+                  😞 Негативный отзыв
+                {% endif %}
+              </span>
+              {% if review.user == user %}
+              <button class="delete-btn" data-review-id="{{ review.id }}">Удалить</button>
+              {% endif %}
             </div>
           </div>
-          
+          {% empty %}
+          <div class="no-reviews">
+            <p>Пока нет отзывов. Будьте первым!</p>
+          </div>
+          {% endfor %}
         </div>
       </div>
     </div>
+    
     <script>
       const token = "{{csrf_token}}",
-        index = "{% url 'index' %}";
+        indexUrl = "{% url 'index' %}";
     </script>
   </body>
 </html>

@@ -1,41 +1,32 @@
+# myapp/models.py
 from django.db import models
 from django.contrib.auth.models import User
-from django.core.validators import MaxLengthValidator
-import secrets
 
-class UserToken(models.Model):
+class Review(models.Model):
     user = models.ForeignKey(
         User,
-        editable=False,
         on_delete=models.CASCADE,
-        related_name="tokens",
+        related_name="reviews",
         verbose_name="Пользователь",
     )
-    name = models.CharField(
-        max_length=100,
-        verbose_name="Название токена",
-        validators=[MaxLengthValidator(100)],
+    text = models.TextField(
+        verbose_name="Текст отзыва",
+        help_text="Напишите ваш отзыв на английском языке"
     )
-    token = models.CharField(
-        max_length=64, unique=True, editable=False, verbose_name="Значение токена"
+    sentiment = models.BooleanField(
+        verbose_name="Тональность",
+        help_text="True - позитивный отзыв, False - негативный отзыв"
     )
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
-
+    created_at = models.DateTimeField(
+        auto_now_add=True, 
+        verbose_name="Дата создания"
+    )
 
     class Meta:
-        verbose_name = "Токен пользователя"
-        verbose_name_plural = "Токены пользователей"
+        verbose_name = "Отзыв"
+        verbose_name_plural = "Отзывы"
         ordering = ["-created_at"]
-        unique_together = [["user", "name"]]
 
     def __str__(self):
-        return f"{self.name} ({self.user.username})"
-
-    def save(self, *args, **kwargs):
-        if not self.token:
-            self.token = self.generate_token()
-        super().save(*args, **kwargs)
-
-    @staticmethod
-    def generate_token(length=32):
-        return secrets.token_hex(length)
+        sentiment_text = "Позитивный" if self.sentiment else "Негативный"
+        return f"{self.user.username} - {sentiment_text} ({self.created_at.strftime('%Y-%m-%d %H:%M')})"
