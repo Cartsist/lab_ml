@@ -1,0 +1,45 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Страница 2 — анимации</title>
+  <link rel="stylesheet" href="{% static 'myapp/css/account.css' %}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    .top-nav { display:flex; gap:16px; padding:12px 16px; border-bottom:1px solid #e5e7eb; }
+    .top-nav a { text-decoration:none; color:#1f2937; }
+    .top-nav a:hover { text-decoration:underline; }
+    .img-row { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+    .img-row img { max-width:320px; height:auto; border-radius:8px; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="user-info">
+      <span>Добро пожаловать, {{ user.username }}!</span>
+    </div>
+    <form method="post" action="{% url 'logout' %}" style="margin:0;">
+      {% csrf_token %}
+      <button type="submit" class="logout-btn">Выйти</button>
+    </form>
+  </header>
+
+  <nav class="top-nav">
+    <a href="{% url 'index' %}">Главная</a>
+    <a href="{% url 'page2' %}">Стр2</a>
+    <a href="{% url 'page3' %}">Стр3</a>
+  </nav>
+
+  <div class="container">
+    <div class="column">
+      <h2>Анимации</h2>
+      <div class="img-row">
+        <img src="{% static 'myapp/img/anim1.gif' %}" alt="gif1">
+        <img src="{% static 'myapp/img/anim2.gif' %}" alt="gif2">
+      </div>
+    </div>
+  </div>
+</body>
+</html>
